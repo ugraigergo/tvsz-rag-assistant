@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+chroma_db/
+evaluation/results/
+.env
+.pytest_cache/
+.idea/
+.vscode/
