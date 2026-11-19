@@ -1,0 +1,52 @@
+# First run:
+#   docker compose up -d ollama ollama-pull            # starts Ollama and pulls the model
+#   docker compose run --rm api python -m rag_assistant.ingest   # builds the index (downloads ~3 GB of models once)
+#   docker compose up api                                # http://localhost:8000/docs
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    # GPU (NVIDIA Container Toolkit required): uncomment
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "gemma2:2b"]
+    restart: "no"
+
+  api:
+    build: .
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+    environment:
+      RAG_OLLAMA_BASE_URL: http://ollama:11434
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma:/app/chroma_db
+      - hf_cache:/models/hf
+
+volumes:
+  ollama:
+  chroma:
+  hf_cache:

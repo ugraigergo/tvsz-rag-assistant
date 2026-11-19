@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # The tests need no models: only pypdf (label check against the PDF) and fastapi/httpx (API tests).
+      - run: pip install pypdf fastapi httpx
+      - run: python -m unittest discover -s tests -t . -v
+      - run: python -m evaluation.dataset
