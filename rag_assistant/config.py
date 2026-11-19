@@ -28,6 +28,8 @@ class Settings:
     vectorstore_k: int = 15  # candidates fetched from the vector store
     rerank_top_k: int = 5  # chunks passed to the LLM after reranking
     history_max_messages: int = 6
+    # Experiment: re-join words split across lines before chunking. Needs `ingest --rebuild`.
+    dehyphenate: bool = False
 
     # If set, answers are refused without calling the LLM when the best cross-encoder score is
     # below this value. Disabled by default: pick a value from `python -m evaluation.run` output.
@@ -63,6 +65,7 @@ class Settings:
             vectorstore_k=int(_env("RAG_VECTORSTORE_K") or d.vectorstore_k),
             rerank_top_k=int(_env("RAG_RERANK_TOP_K") or d.rerank_top_k),
             history_max_messages=int(_env("RAG_HISTORY_MAX_MESSAGES") or d.history_max_messages),
+            dehyphenate=(_env("RAG_DEHYPHENATE") or "").lower() in ("1", "true", "yes"),
             min_rerank_score=float(min_score) if min_score is not None else None,
             ollama_base_url=base_url.rstrip("/") if base_url else None,
         )

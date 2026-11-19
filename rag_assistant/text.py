@@ -53,6 +53,18 @@ def format_source_line(pages: Iterable[int]) -> str:
     return "[Forrás: TVSZ " + ", ".join(str(p) for p in unique_pages(pages)) + ". oldal(ak)]"
 
 
+_HYPHEN_BREAK = re.compile(r"(?<=\w)-[ \t]*\n[ \t]*(?=[a-zà-ű])")
+
+
+def dehyphenate(text: str) -> str:
+    """Re-join words that were split by a hyphen at the end of a line ("engedé-\nlyével" -> "engedélyével").
+
+    Also joins genuine compounds that happen to break at their hyphen ("záróvizsga-\nbizottság"),
+    which is why it is an opt-in experiment (RAG_DEHYPHENATE=1) and not the default.
+    """
+    return _HYPHEN_BREAK.sub("", text)
+
+
 def normalize_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 

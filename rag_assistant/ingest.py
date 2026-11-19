@@ -6,6 +6,7 @@ import logging
 import shutil
 
 from .config import Settings
+from .text import dehyphenate
 
 log = logging.getLogger(__name__)
 
@@ -33,6 +34,9 @@ def build_vectorstore(settings: Settings, *, rebuild: bool = False) -> int:
     from langchain_text_splitters import RecursiveCharacterTextSplitter
 
     pages = PDFPlumberLoader(str(settings.pdf_path)).load()
+    if settings.dehyphenate:
+        for page in pages:
+            page.page_content = dehyphenate(page.page_content)
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=settings.chunk_size,
         chunk_overlap=settings.chunk_overlap,
