@@ -42,7 +42,7 @@ tests/           unit tests (stdlib unittest, also runs under pytest)
 
 ## Quick start (local)
 
-Requirements: [Ollama](https://ollama.com) running locally and Python 3.12 or newer (developed on 3.14; the Docker image uses 3.12). The unit tests also run on Python 3.10.
+Requirements: the source PDF in `resources/` (see [Source document](#source-document)), [Ollama](https://ollama.com) running locally and Python 3.12 or newer (developed on 3.14; the Docker image uses 3.12). The unit tests also run on Python 3.10.
 
 ```bash
 ollama pull gemma2:2b
@@ -132,4 +132,4 @@ The tests use fakes for the retriever and the LLM, so they need no models, netwo
 
 ## Source document
 
-`resources/de_tvsz_20260924.pdf` is the official TVSZ of the University of Debrecen, version dated 24 September 2026, included so the project and the evaluation are reproducible.
+The assistant answers from the official TVSZ of the University of Debrecen (version dated 24 September 2026). The document itself is not redistributed here: download it from the university's website and save it as `resources/de_tvsz_20260924.pdf`, or point `RAG_PDF_PATH` at your own copy before running the ingest.
