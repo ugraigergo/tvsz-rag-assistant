@@ -3,6 +3,7 @@
 Each answerable question carries ``gold_pages`` (1-based PDF pages that contain the answer) and
 ``evidence``: short verbatim snippets from those pages. ``python -m evaluation.dataset`` checks
 every snippet against the PDF text, so a label can never silently drift from the document.
+Without the PDF (it is not part of the repository) only the structure of the set is checked.
 """
 from __future__ import annotations
 
@@ -160,6 +161,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     questions = load_questions(args.questions)
+    if not args.pdf.exists():
+        # The source document is not part of the repository (see README), so only the
+        # structure of the question set can be checked here.
+        errors = validate_structure(questions)
+        print(f"{len(questions)} questions; {args.pdf} not found, evidence check skipped")
+        for e in errors:
+            print("ERROR:", e)
+        print("OK (structure only)" if not errors else f"{len(errors)} problem(s)")
+        return 1 if errors else 0
+
     texts = page_texts(args.pdf)
     errors = validate_structure(questions, page_count=len(texts)) + verify_evidence(questions, texts)
     answerable = sum(q.answerable for q in questions)
